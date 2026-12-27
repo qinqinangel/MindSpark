@@ -43,8 +43,7 @@ try{
 // Default map for qinqinangel: open GitHub使用方法 (github-guide.json) read-only on first visit.
 (async function(){
   try{
-    if(location.hash||sessionStorage.getItem('githubGuideShown'))return;
-    sessionStorage.setItem('githubGuideShown','1');
+    if(location.hash)return;
     var map=await (await fetch('github-guide.json')).json();
     var payload={v:1,title:map.title,color:map.color,style:map.style,layout:map.layout,rootId:map.rootId,nodes:map.nodes,links:map.links||[],vars:{}};
     var cs=new CompressionStream('gzip');
