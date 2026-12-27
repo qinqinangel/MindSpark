@@ -39,3 +39,23 @@ try{
     if(_gf.sheet) _on(); else _gf.addEventListener('load', _on);
   }
 }catch(e){}
+
+// Default map for qinqinangel: open GitHub使用方法 (github-guide.json) read-only on first visit.
+(async function(){
+  try{
+    if(location.hash||sessionStorage.getItem('githubGuideShown'))return;
+    sessionStorage.setItem('githubGuideShown','1');
+    var map=await (await fetch('github-guide.json')).json();
+    var payload={v:1,title:map.title,color:map.color,style:map.style,layout:map.layout,rootId:map.rootId,nodes:map.nodes,links:map.links||[],vars:{}};
+    var cs=new CompressionStream('gzip');
+    var writer=cs.writable.getWriter();
+    writer.write(new TextEncoder().encode(JSON.stringify(payload)));
+    writer.close();
+    var bytes=new Uint8Array(await new Response(cs.readable).arrayBuffer());
+    var bin='';
+    for(var i=0;i<bytes.length;i+=0x8000){bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));}
+    var token='g'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    location.hash='view='+token;
+    location.reload();
+  }catch(e){}
+})();
